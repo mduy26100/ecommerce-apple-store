@@ -17,8 +17,8 @@
     Write each finding's route into its block in `{triage_file}`, with the options and recommendation for `decision_needed` and the note for `defer`.
 
 2. If `failed_layers` is non-empty, report which lenses failed before announcing results. If zero entries remain after rejections AND `failed_layers` is non-empty, warn the user that the review may be incomplete rather than announcing a clean review.
-3. If zero entries remain after triage (all rejected or none raised): state "✅ Clean review — all lenses passed." (Item 2 already warned if any review lenses failed via `failed_layers`.)
+3. If zero entries remain after triage (all rejected or none raised): state "Clean review: all lenses passed." (Item 2 already warned if any review lenses failed via `failed_layers`.)
 
 ## NEXT
 
-Read fully and follow `{{ rendered("step-05-present.md") }}`
+Read fully and follow `step-05-present.md`

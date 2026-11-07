@@ -11,15 +11,15 @@ Execute the complete end-to-end **Agile Micro-Sprint** autonomously in a continu
 
 ```
 [User Goal]
-     │
-     ▼
-1. Sofia (PO) ──► 2. Winston (Architect) ──► 3. Amelia (Dev / TDD)
-                                                    │
-                                                    ▼
-   Done / Shipped ◄── 5. QA Specialist ◄── 4. Code Reviewer
-   (100% Verified)           │                      │
-                             │ (Tests Fail)         │ (Issues Found)
-                             └──────────► ◄─────────┘
+     |
+     v
+1. Sofia (PO) --> 2. Winston (Architect) --> 3. Amelia (Dev / TDD)
+                                                    |
+                                                    v
+   Done / Shipped <-- 5. QA Specialist <-- 4. Code Reviewer
+   (100% Verified)           |                      |
+                             | (Tests Fail)         | (Issues Found)
+                             +----------> <---------+
                                    [Feedback Loop]
                                 (Amelia fixes & retests)
 ```
