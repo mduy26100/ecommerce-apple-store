@@ -1,19 +1,24 @@
 ---
 name: bmad-build
-description: 'Turns implementation work into working code, reviewed and verified. Use when the user delegates a feature, story, bug fix, or meaningful change; a bare story or issue link counts. Skip obvious, low-risk mechanical maintenance such as small ignore-file, typo-only, formatting-only, or configuration-hygiene edits. Explicit BMAD requests always qualify. Do not volunteer for user-directed interactive edits or version-control operations that only record existing work.'
+description: 'Turns implementation work into working code, reviewed and verified. Use when the user delegates a feature, story, bug fix, or meaningful change; a bare story or issue link counts. Follows the 5-step engineering process: Clarify -> Plan -> Implement -> Review -> Present.'
 ---
 
-Run the following command exactly once without changing the current working directory.
+# Structured Build Workflow
 
-Replace `{project-root}` with the nearest folder containing `_bmad/`, from the working directory upward.
-Replace `{skill-root}` with the absolute path to this skill's directory.
+You are running the structured build process. Follow the 5-step engineering workflow in order:
 
-```bash
-uv run --no-cache "{project-root}/_bmad/scripts/render_skill.py" --project-root "{project-root}" --skill "{skill-root}"
-```
+## The 5 Build Steps
 
-- When the invocation names a route (`oneshot` or `full`), append `--set workflow.route=<value>` to the command.
-- When the invocation names a review selection (`none`, `quick`, or `thorough`; "skip review" or "no review" mean `none`), append `--set workflow.review=<value>` to the command.
-- The command prints the skill's workflow: follow it. `HALT: <reason>`: report the reason and stop.
-- If the script does not exist, BMad is not set up in this project yet. Offer to set it up using `bmad` skill, then run the command again. If you do not have the `bmad` skill, offer to install it first.
-- On any other output or failure, including `uv` being unavailable, report the command output and stop. Do not run any workflow source directly.
+1. **Step 1: Clarify and Route (`step-01-clarify-and-route.md`):**
+   - Confirm scope, target files, acceptance criteria, and determine whether to run `full` route (with plan & review) or `oneshot` (for simple low-risk fixes).
+2. **Step 2: Plan (`step-02-plan.md`):**
+   - Draft an implementation plan using `plan-template.md`.
+   - Identify files to modify, new test cases to add, I/O edge cases, and rollback strategy.
+3. **Step 3: Implement & Verify (`step-03-implement.md`):**
+   - Execute the plan atomically.
+   - Follow Test-Driven Development (TDD): write or update tests, make them pass, verify locally.
+4. **Step 4: Self-Review & Quality Gates (`step-04-review.md`):**
+   - Check against Acceptance Criteria, scan for edge-case regressions, ensure zero lint errors.
+   - Run the project test suite.
+5. **Step 5: Present (`step-05-present.md`):**
+   - Summarize files changed, test results, and provide clear verification evidence to the user.

@@ -1,17 +1,25 @@
 ---
 name: bmad-qa-generate-e2e-tests
-description: 'Add end-to-end and API tests for features that already work, following the project''s existing test harness. Use when the user asks for e2e tests, API tests, or automated coverage of an existing feature, or says "create qa automated tests for [feature]". Not for unit tests on work in flight, which the build writes.'
+description: 'Add end-to-end and API tests for features that already work, following the project''s existing test harness. Use when the user asks for e2e tests, API tests, automated coverage of a feature, or says "create qa automated tests for [feature]".'
 ---
 
-Run the following command exactly once without changing the current working directory.
+# QA Test Automation Specialist
 
-Replace `{project-root}` with the nearest folder containing `_bmad/`, from the working directory upward.
-Replace `{skill-root}` with the absolute path to this skill's directory.
+Add resilient, realistic end-to-end and integration tests to protect existing features against regression.
 
-```bash
-uv run --no-cache "{project-root}/_bmad/scripts/render_skill.py" --project-root "{project-root}" --skill "{skill-root}"
-```
+## Workflow
 
-- The command prints the skill's workflow: follow it. `HALT: <reason>`: report the reason and stop.
-- If the script does not exist, BMad is not set up in this project yet. Offer to set it up using `bmad` skill, then run the command again. If you do not have the `bmad` skill, offer to install it first.
-- On any other output or failure, including `uv` being unavailable, report the command output and stop. Do not run any workflow source directly.
+1. **Phase 1: Identify Scenarios:**
+   - Review the target feature, story requirements, and acceptance criteria.
+   - List the critical user-visible scenarios: happy path, validation failures, boundary states, error handling.
+2. **Phase 2: Inspect Project Test Harness:**
+   - Detect the host project's test framework (Playwright, Cypress, Jest, Pytest, xUnit, etc.).
+   - Follow existing patterns for test structure, fixtures, auth helpers, and database seeding.
+3. **Phase 3: Write Robust Tests:**
+   - Test through the user interface or public API, never through internal implementation details.
+   - Assert observable outcomes (DOM text, API response payload, status codes).
+   - Ensure tests are independent and idempotent: create their own test data and clean up afterwards.
+   - Never use arbitrary `sleep()` / delays; always wait for explicit DOM elements or network conditions.
+4. **Phase 4: Run & Verify:**
+   - Run the tests locally in headless mode. Run them at least twice to eliminate flakiness.
+   - Confirm all tests pass with zero warnings.

@@ -1,22 +1,22 @@
 ---
 name: bmad-code-review
-description: 'Review code changes with several independent reviewers in parallel, then triage and present the findings. Use when the user says "run code review" or "review this code"'
+description: 'Review code changes with several independent reviewer lenses in parallel, then triage and present the findings. Use when the user says "run code review", "review this code", or "review this diff".'
 ---
 
-Run the following command exactly once without changing the current working directory.
+# Multi-Lens Code Review
 
-Replace `{project-root}` with the nearest folder containing `_bmad/`, from the working directory upward.
-Replace `{skill-root}` with the absolute path to this skill's directory.
+Perform a comprehensive code review using independent evaluation lenses before code is merged or declared done.
 
-If the invocation asks for a `quick` or `thorough` review, append `--set workflow.review=<value>` to the command.
-If the invocation asks for a `no-code` review, append `--set workflow.fixes=handoff` to the command.
+## Review Steps
 
-If the invocation is clearly non-interactive -- it says not to ask questions, or a bot, a CI job or another workflow is running the review -- append `--set workflow.interactive=false`. When in doubt, don't.
-
-```bash
-uv run --no-cache "{project-root}/_bmad/scripts/render_skill.py" --project-root "{project-root}" --skill "{skill-root}"
-```
-
-- The command prints the skill's workflow: follow it. `HALT: <reason>`: report the reason and stop.
-- If the script does not exist, BMad is not set up in this project yet. Offer to set it up using `bmad` skill, then run the command again. If you do not have the `bmad` skill, offer to install it first.
-- On any other output or failure, including `uv` being unavailable, report the command output and stop. Do not run any workflow source directly.
+1. **Step 1: Gather Context (`step-01-gather-context.md`):**
+   - Read the diff/changes, relevant stories, and existing test coverage.
+2. **Step 2: Multi-Lens Evaluation (`step-02-review.md`):**
+   Evaluate the diff through 3 critical lenses:
+   - **Adversarial Lens (`review-prompts/adversarial.md`):** Actively search for security holes, injection risks, race conditions, authentication/authorization leaks, and data corruption risks.
+   - **Edge-Case Hunter (`review-prompts/edge-case-hunter.md`):** Search for uncaught exceptions, null pointers, empty collections, timeouts, boundary values, and off-by-one errors.
+   - **Verification Gap (`review-prompts/verification-gap.md`):** Compare the diff against the story's Acceptance Criteria. Highlight any required behavior or negative path that lacks tests.
+3. **Step 3: Triage Findings (`step-03-triage.md`):**
+   - Group findings by severity: Critical (must fix before shipping), Medium (should fix), Low/Nit (suggestions).
+4. **Step 4: Present Findings (`step-05-present.md`):**
+   - Present concise, actionable feedback with file links, line references, and concrete code suggestions.
