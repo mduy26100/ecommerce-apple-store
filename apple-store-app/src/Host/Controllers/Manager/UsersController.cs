@@ -1,10 +1,12 @@
 using Application.Features.Identity.DTOs;
 using Application.Features.Identity.Services;
+using Domain.Constants;
 
 namespace Host.Controllers.Manager
 {
     [Tags("Manager - Users")]
     [Route("api/manager/users")]
+    [Authorize(Roles = RoleConstants.SuperAdmin)]
     public class UsersController : BaseManagerController
     {
         private readonly IUserManagementService _userService;
@@ -64,4 +66,3 @@ namespace Host.Controllers.Manager
         }
     }
 }
-

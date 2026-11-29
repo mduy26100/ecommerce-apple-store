@@ -26,8 +26,17 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     return <Navigate to="/admin/auth/login" state={{ from: location }} replace />;
   }
 
-  if (user.role !== USER_ROLES.SUPER_ADMIN) {
+  const isAdminRole = user.role === USER_ROLES.SUPER_ADMIN || user.role === USER_ROLES.STAFF;
+  if (!isAdminRole) {
     return <Navigate to="/" replace />;
+  }
+
+  const isRestrictedForStaff =
+    location.pathname.startsWith("/admin/users") ||
+    location.pathname.startsWith("/admin/staffs");
+
+  if (isRestrictedForStaff && user.role !== USER_ROLES.SUPER_ADMIN) {
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   return <>{children}</>;

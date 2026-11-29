@@ -10,15 +10,18 @@ namespace Infrastructure.Persistence.Seeders
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly AppDbContext _dbContext;
+        private readonly IHostEnvironment _environment;
 
         public ApplicationDbSeeder(
             RoleManager<ApplicationRole> roleManager,
             UserManager<ApplicationUser> userManager,
-            AppDbContext dbContext)
+            AppDbContext dbContext,
+            IHostEnvironment environment)
         {
             _roleManager = roleManager;
             _userManager = userManager;
             _dbContext = dbContext;
+            _environment = environment;
         }
 
         public async Task SeedAsync()
@@ -84,6 +87,30 @@ namespace Infrastructure.Persistence.Seeders
                 if (createUserResult.Succeeded)
                 {
                     await _userManager.AddToRoleAsync(normalUser, RoleConstants.User);
+                }
+            }
+
+            if (_environment.IsDevelopment())
+            {
+                var staffEmail = "staff@apple-store.com";
+                var staffUser = await _userManager.FindByEmailAsync(staffEmail);
+                if (staffUser == null)
+                {
+                    staffUser = new ApplicationUser
+                    {
+                        UserName = staffEmail,
+                        Email = staffEmail,
+                        EmailConfirmed = true,
+                        FirstName = "Nhân viên",
+                        LastName = "Apple",
+                        IsActive = true
+                    };
+
+                    var createStaffResult = await _userManager.CreateAsync(staffUser, "Staff@123456");
+                    if (createStaffResult.Succeeded)
+                    {
+                        await _userManager.AddToRoleAsync(staffUser, RoleConstants.Staff);
+                    }
                 }
             }
         }

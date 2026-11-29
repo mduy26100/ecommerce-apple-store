@@ -11,3 +11,4 @@ export * from "./orders";
 export * from "./reports";
 export * from "./dashboard";
 export * from "./users";
+export * from "./staffs";

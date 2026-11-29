@@ -200,7 +200,7 @@ export const ProfilePage = () => {
               {user?.fullName || "Quản trị viên Apple"}
             </h3>
             <p className="text-xs text-slate-500 font-medium mt-1">
-              {user?.role || "Quản trị viên cấp cao"}
+              {user?.role === "SuperAdmin" ? "Quản trị viên cấp cao" : "Nhân viên cửa hàng"}
             </p>
 
             <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -221,7 +221,9 @@ export const ProfilePage = () => {
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-slate-400">Cấp bậc:</span>
-                <span className="font-medium text-slate-700">Tổng quản trị (SuperAdmin)</span>
+                <span className="font-medium text-slate-700">
+                  {user?.role === "SuperAdmin" ? "Tổng quản trị (SuperAdmin)" : "Nhân viên cửa hàng (Staff)"}
+                </span>
               </div>
             </div>
           </Card>

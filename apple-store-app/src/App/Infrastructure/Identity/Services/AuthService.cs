@@ -213,7 +213,7 @@ namespace Infrastructure.Identity.Services
         private async Task<AuthResponseDto> GenerateAuthResponseAsync(ApplicationUser user, string? ipAddress, CancellationToken cancellationToken)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            var primaryRole = roles.FirstOrDefault() ?? RoleConstants.User;
+            var primaryRole = RoleConstants.GetPrimaryRole(roles);
 
             var claims = new List<Claim>
             {

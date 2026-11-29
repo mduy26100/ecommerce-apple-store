@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { MenuItem } from "../models/menu-item.model";
 import { menuItems } from "../data/menuItems";
 import { AppleLogo } from "@shared/components/icons";
+import { useAuthStore } from "@features/auth";
 
 const { Sider } = Layout;
 
@@ -61,10 +62,24 @@ export const AdminSidebar = ({
 }: AdminSidebarProps) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuthStore();
 
   const filteredMenuItems = useMemo(() => {
-    return menuItems;
-  }, []);
+    const filterItems = (list: MenuItem[]): MenuItem[] => {
+      return list
+        .filter((item) => {
+          if (!item.roles || item.roles.length === 0) return true;
+          return !!user?.role && item.roles.includes(user.role);
+        })
+        .map((item) => {
+          if (item.children) {
+            return { ...item, children: filterItems(item.children) };
+          }
+          return item;
+        });
+    };
+    return filterItems(menuItems);
+  }, [user?.role]);
 
   const flatMenuMap = useMemo(
     () => getFlatMenuMap(filteredMenuItems),

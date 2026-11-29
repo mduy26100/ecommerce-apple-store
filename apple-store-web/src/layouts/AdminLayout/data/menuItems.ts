@@ -9,6 +9,7 @@ import {
   ShoppingOutlined,
   OrderedListOutlined,
   BarChartOutlined,
+  IdcardOutlined,
 } from "@ant-design/icons";
 import type { MenuItem } from "../models/menu-item.model";
 import { USER_ROLES } from "@core/constants/role.constants";
@@ -68,7 +69,14 @@ export const menuItems: MenuItem[] = [
     label: "Quản lý người dùng",
     path: "/admin/users",
     icon: React.createElement(TeamOutlined),
-    roles: [USER_ROLES.ADMIN],
+    roles: [USER_ROLES.SUPER_ADMIN],
+  },
+  {
+    key: "staffs",
+    label: "Quản lý nhân viên",
+    path: "/admin/staffs",
+    icon: React.createElement(IdcardOutlined),
+    roles: [USER_ROLES.SUPER_ADMIN],
   },
 ];
 

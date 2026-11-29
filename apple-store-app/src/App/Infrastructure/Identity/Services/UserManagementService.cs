@@ -28,6 +28,7 @@ namespace Infrastructure.Identity.Services
         {
             var userRole = await _roleManager.FindByNameAsync(RoleConstants.User);
             var superAdminRole = await _roleManager.FindByNameAsync(RoleConstants.SuperAdmin);
+            var staffRole = await _roleManager.FindByNameAsync(RoleConstants.Staff);
 
             if (userRole == null)
             {
@@ -35,11 +36,13 @@ namespace Infrastructure.Identity.Services
             }
 
             var superAdminRoleId = superAdminRole?.Id ?? -1;
+            var staffRoleId = staffRole?.Id ?? -1;
             var userRoleId = userRole.Id;
 
             var query = _dbContext.Users.AsNoTracking()
                 .Where(u => _dbContext.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == userRoleId))
-                .Where(u => !_dbContext.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == superAdminRoleId));
+                .Where(u => !_dbContext.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == superAdminRoleId))
+                .Where(u => !_dbContext.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == staffRoleId));
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
@@ -129,8 +132,10 @@ namespace Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
-                throw new NotFoundException("Không tìm thấy thông tin người dùng.");
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
+
+            await ValidateIsCustomerOrThrowAsync(user);
 
             var now = DateTimeOffset.UtcNow;
             var isLocked = !user.IsActive || (user.LockoutEnd.HasValue && user.LockoutEnd.Value > now);
@@ -219,13 +224,22 @@ namespace Infrastructure.Identity.Services
                 LockoutEnabled = true
             };
 
+            using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
             var createResult = await _userManager.CreateAsync(user, request.Password);
             if (!createResult.Succeeded)
             {
                 throw new BusinessRuleException(FormatIdentityErrors(createResult.Errors));
             }
 
-            await _userManager.AddToRoleAsync(user, RoleConstants.User);
+            var roleResult = await _userManager.AddToRoleAsync(user, RoleConstants.User);
+            if (!roleResult.Succeeded)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw new BusinessRuleException(FormatIdentityErrors(roleResult.Errors));
+            }
+
+            await transaction.CommitAsync(cancellationToken);
             return user.Id;
         }
 
@@ -234,13 +248,10 @@ namespace Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
-                throw new NotFoundException("Không tìm thấy thông tin người dùng.");
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
 
-            if (await _userManager.IsInRoleAsync(user, RoleConstants.SuperAdmin))
-            {
-                throw new BusinessRuleException("Không được phép chỉnh sửa tài khoản Quản trị viên tối cao.");
-            }
+            await ValidateIsCustomerOrThrowAsync(user);
 
             if (string.IsNullOrWhiteSpace(request.FullName))
             {
@@ -264,13 +275,10 @@ namespace Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
-                throw new NotFoundException("Không tìm thấy thông tin người dùng.");
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
 
-            if (await _userManager.IsInRoleAsync(user, RoleConstants.SuperAdmin))
-            {
-                throw new BusinessRuleException("Không được phép khóa tài khoản Quản trị viên tối cao.");
-            }
+            await ValidateIsCustomerOrThrowAsync(user);
 
             var days = request.Days <= 0 ? 7 : request.Days;
             user.LockoutEnabled = true;
@@ -303,8 +311,10 @@ namespace Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
-                throw new NotFoundException("Không tìm thấy thông tin người dùng.");
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
+
+            await ValidateIsCustomerOrThrowAsync(user);
 
             user.LockoutEnd = null;
             user.IsActive = true;
@@ -322,13 +332,10 @@ namespace Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
-                throw new NotFoundException("Không tìm thấy thông tin người dùng.");
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
 
-            if (await _userManager.IsInRoleAsync(user, RoleConstants.SuperAdmin))
-            {
-                throw new BusinessRuleException("Không được phép đặt lại mật khẩu cho tài khoản Quản trị viên tối cao.");
-            }
+            await ValidateIsCustomerOrThrowAsync(user);
 
             if (string.IsNullOrWhiteSpace(request.NewPassword))
             {
@@ -360,6 +367,16 @@ namespace Infrastructure.Identity.Services
             if (activeTokens.Any())
             {
                 await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        private async Task ValidateIsCustomerOrThrowAsync(ApplicationUser user)
+        {
+            if (await _userManager.IsInRoleAsync(user, RoleConstants.SuperAdmin) ||
+                await _userManager.IsInRoleAsync(user, RoleConstants.Staff) ||
+                !await _userManager.IsInRoleAsync(user, RoleConstants.User))
+            {
+                throw new NotFoundException("Không tìm thấy thông tin khách hàng.");
             }
         }
 

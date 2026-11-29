@@ -25,6 +25,7 @@ import AdminProductDetailPage from "@pages/admin/Products/ProductDetailPage";
 import OrdersPage from "@pages/admin/Orders/OrdersPage";
 import ReportsPage from "@pages/admin/Reports/ReportsPage";
 import UsersPage from "@pages/admin/Users/UsersPage";
+import StaffsPage from "@pages/admin/Staffs/StaffsPage";
 import ProfilePage from "@pages/admin/Profile/ProfilePage";
 
 import LoginPage from "@pages/auth/Login/LoginPage";
@@ -188,6 +189,10 @@ const router = createBrowserRouter([
           {
             path: "users",
             element: <UsersPage />,
+          },
+          {
+            path: "staffs",
+            element: <StaffsPage />,
           },
           {
             path: "profile",

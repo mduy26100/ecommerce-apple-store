@@ -27,7 +27,7 @@ namespace Infrastructure.Identity.Services
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var primaryRole = roles.FirstOrDefault() ?? RoleConstants.User;
+            var primaryRole = RoleConstants.GetPrimaryRole(roles);
 
             var fullName = $"{user.FirstName} {user.LastName}".Trim();
             if (string.IsNullOrWhiteSpace(fullName))

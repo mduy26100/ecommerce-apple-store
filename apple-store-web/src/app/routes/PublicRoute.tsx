@@ -22,7 +22,7 @@ export const PublicRoute = ({ children }: PublicRouteProps) => {
   }
 
   if (accessToken && user) {
-    if (user.role === USER_ROLES.SUPER_ADMIN) {
+    if (user.role === USER_ROLES.SUPER_ADMIN || user.role === USER_ROLES.STAFF) {
       return <Navigate to="/admin/dashboard" replace />;
     }
     return <Navigate to="/" replace />;

@@ -26,3 +26,4 @@ global using ClosedXML.Excel;
 global using Hangfire;
 global using Hangfire.SqlServer;
 global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Hosting;

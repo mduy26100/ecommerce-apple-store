@@ -31,7 +31,7 @@ export const useLogin = () => {
     },
     onSuccess: (data) => {
       message.success("Đăng nhập thành công!");
-      if (data?.user?.role === USER_ROLES.SUPER_ADMIN) {
+      if (data?.user?.role === USER_ROLES.SUPER_ADMIN || data?.user?.role === USER_ROLES.STAFF) {
         navigate("/admin/dashboard");
       } else {
         navigate("/");
