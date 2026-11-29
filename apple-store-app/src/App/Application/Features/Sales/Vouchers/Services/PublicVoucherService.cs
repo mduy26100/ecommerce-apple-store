@@ -123,7 +123,11 @@ namespace Application.Features.Sales.Vouchers.Services
                     };
                 }
 
-                if (userVoucher.ExpiresAt.HasValue && userVoucher.ExpiresAt.Value < now)
+                var effectiveExpiresAt = userVoucher.ExpiresAt.HasValue
+                    ? (userVoucher.ExpiresAt.Value < voucher.EndDate ? userVoucher.ExpiresAt.Value : voucher.EndDate)
+                    : voucher.EndDate;
+
+                if (now > effectiveExpiresAt)
                 {
                     return new ValidateVoucherResponse
                     {
@@ -280,7 +284,31 @@ namespace Application.Features.Sales.Vouchers.Services
                     var voucher = allVouchers.FirstOrDefault(v => v.Id == uv.VoucherId && v.IsActive && !v.IsDeleted);
                     if (voucher != null)
                     {
+                        if (voucher.TargetType != VoucherTargetType.AssignedOnly)
+                        {
+                            continue;
+                        }
+
+                        if (now < voucher.StartDate || now > voucher.EndDate)
+                        {
+                            continue;
+                        }
+
+                        if (voucher.UsageLimit.HasValue && voucher.UsageCount >= voucher.UsageLimit.Value)
+                        {
+                            continue;
+                        }
+
+                        var effectiveExpiresAt = uv.ExpiresAt.HasValue
+                            ? (uv.ExpiresAt.Value < voucher.EndDate ? uv.ExpiresAt.Value : voucher.EndDate)
+                            : voucher.EndDate;
+
                         var remaining = Math.Max(0, uv.AssignedUsageLimit - uv.UsedCount);
+                        if (remaining <= 0)
+                        {
+                            continue;
+                        }
+
                         result.Add(new UserVoucherDto
                         {
                             Id = uv.Id,
@@ -295,15 +323,18 @@ namespace Application.Features.Sales.Vouchers.Services
                             AssignedUsageLimit = uv.AssignedUsageLimit,
                             UsedCount = uv.UsedCount,
                             RemainingUses = remaining,
-                            ExpiresAt = uv.ExpiresAt ?? voucher.EndDate,
-                            IsAvailable = remaining > 0,
+                            ExpiresAt = effectiveExpiresAt,
+                            IsAvailable = true,
                             TargetType = voucher.TargetType.ToString(),
                         });
                     }
                 }
             }
 
-            return result;
+            return result
+                .OrderBy(v => !v.IsAvailable || (v.ExpiresAt.HasValue && v.ExpiresAt.Value < now) ? 2 : 0)
+                .ThenBy(v => v.ExpiresAt ?? DateTimeOffset.MaxValue)
+                .ToList();
         }
 
         public async Task<List<PublicVoucherDto>> GetPublicVouchersAsync(CancellationToken cancellationToken = default)

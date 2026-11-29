@@ -33,6 +33,7 @@ namespace Application
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IPublicOrderService, PublicOrderService>();
             services.AddScoped<IPublicVoucherService, PublicVoucherService>();
+            services.AddScoped<IVoucherManagementService, VoucherManagementService>();
             services.AddScoped<IOrderReportService, OrderReportService>();
             services.AddScoped<IDashboardService, DashboardService>();
 

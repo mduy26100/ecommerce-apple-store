@@ -4,7 +4,7 @@ import { message } from "antd";
 import { authApi } from "../api/auth.api";
 import { useAuthStore } from "../store/auth.store";
 
-export const useLogout = (redirectUrl?: string) => {
+export const useLogout = (redirectUrl: string = "/") => {
   const navigate = useNavigate();
 
   return useMutation({

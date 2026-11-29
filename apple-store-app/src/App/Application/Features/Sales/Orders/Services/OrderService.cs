@@ -15,17 +15,26 @@ namespace Application.Features.Sales.Orders.Services
         private readonly IRepository<Order> _orderRepository;
         private readonly IRepository<OrderItem> _orderItemRepository;
         private readonly IRepository<ProductVariant> _variantRepository;
+        private readonly IRepository<Voucher> _voucherRepository;
+        private readonly IRepository<UserVoucher> _userVoucherRepository;
+        private readonly IRepository<VoucherUsage> _voucherUsageRepository;
         private readonly IAppDbContext _appDbContext;
 
         public OrderService(
             IRepository<Order> orderRepository,
             IRepository<OrderItem> orderItemRepository,
             IRepository<ProductVariant> variantRepository,
+            IRepository<Voucher> voucherRepository,
+            IRepository<UserVoucher> userVoucherRepository,
+            IRepository<VoucherUsage> voucherUsageRepository,
             IAppDbContext appDbContext)
         {
             _orderRepository = orderRepository;
             _orderItemRepository = orderItemRepository;
             _variantRepository = variantRepository;
+            _voucherRepository = voucherRepository;
+            _userVoucherRepository = userVoucherRepository;
+            _voucherUsageRepository = voucherUsageRepository;
             _appDbContext = appDbContext;
         }
 
@@ -248,6 +257,35 @@ namespace Application.Features.Sales.Orders.Services
                             variant.QuantityInStock += item.Quantity;
                             await _variantRepository.UpdateAsync(variant, cancellationToken);
                         }
+                    }
+                }
+
+                if (order.VoucherId.HasValue)
+                {
+                    var voucher = await _voucherRepository.GetByIdAsync(order.VoucherId.Value, cancellationToken);
+                    if (voucher != null && voucher.UsageCount > 0)
+                    {
+                        voucher.UsageCount -= 1;
+                        await _voucherRepository.UpdateAsync(voucher, cancellationToken);
+                    }
+
+                    if (order.UserId.HasValue)
+                    {
+                        var userVouchers = await _userVoucherRepository.ListAsync(cancellationToken);
+                        var userVoucher = userVouchers.FirstOrDefault(uv => uv.UserId == order.UserId.Value && uv.VoucherId == order.VoucherId.Value && uv.IsActive && !uv.IsDeleted);
+                        if (userVoucher != null && userVoucher.UsedCount > 0)
+                        {
+                            userVoucher.UsedCount -= 1;
+                            await _userVoucherRepository.UpdateAsync(userVoucher, cancellationToken);
+                        }
+                    }
+
+                    var usages = await _voucherUsageRepository.ListAsync(cancellationToken);
+                    var usage = usages.FirstOrDefault(u => u.OrderId == order.Id && !u.IsDeleted);
+                    if (usage != null)
+                    {
+                        usage.IsDeleted = true;
+                        await _voucherUsageRepository.UpdateAsync(usage, cancellationToken);
                     }
                 }
 

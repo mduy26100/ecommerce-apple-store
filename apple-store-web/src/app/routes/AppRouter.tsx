@@ -26,6 +26,7 @@ import OrdersPage from "@pages/admin/Orders/OrdersPage";
 import ReportsPage from "@pages/admin/Reports/ReportsPage";
 import UsersPage from "@pages/admin/Users/UsersPage";
 import StaffsPage from "@pages/admin/Staffs/StaffsPage";
+import VouchersPage from "@pages/admin/Vouchers/VouchersPage";
 import ProfilePage from "@pages/admin/Profile/ProfilePage";
 
 import LoginPage from "@pages/auth/Login/LoginPage";
@@ -35,6 +36,7 @@ import NotFoundPage from "@pages/common/NotFound/NotFoundPage";
 import GlobalErrorBoundary from "@pages/common/Error/GlobalErrorBoundary";
 
 import ProtectedRoute from "@app/routes/ProtectedRoute";
+import CustomerProtectedRoute from "@app/routes/CustomerProtectedRoute";
 import PublicRoute from "@app/routes/PublicRoute";
 
 const router = createBrowserRouter([
@@ -61,7 +63,11 @@ const router = createBrowserRouter([
       },
       {
         path: "profile",
-        element: <StorefrontProfilePage />,
+        element: (
+          <CustomerProtectedRoute>
+            <StorefrontProfilePage />
+          </CustomerProtectedRoute>
+        ),
       },
       {
         path: "cart",
@@ -81,7 +87,11 @@ const router = createBrowserRouter([
       },
       {
         path: "orders",
-        element: <MyOrdersPage />,
+        element: (
+          <CustomerProtectedRoute>
+            <MyOrdersPage />
+          </CustomerProtectedRoute>
+        ),
       },
       {
         path: "order-lookup",
@@ -193,6 +203,10 @@ const router = createBrowserRouter([
           {
             path: "staffs",
             element: <StaffsPage />,
+          },
+          {
+            path: "vouchers",
+            element: <VouchersPage />,
           },
           {
             path: "profile",

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   Spin,
   Empty,
@@ -58,9 +58,9 @@ const PRESET_CANCEL_REASONS = [
 const PAGE_SIZE = 5;
 
 const MyOrdersPage: React.FC = () => {
-  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const status = useAuthStore((state) => state.status);
+  const accessToken = useAuthStore((state) => state.accessToken);
 
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -317,16 +317,8 @@ const MyOrdersPage: React.FC = () => {
     );
   }
 
-  if (!user) {
-    return (
-      <div className="max-w-xl mx-auto py-20 px-4 text-center">
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Vui lòng đăng nhập để xem lịch sử đơn hàng</h2>
-        <p className="text-sm text-slate-500 mb-6">Đăng nhập tài khoản để quản lý đơn hàng, theo dõi tiến độ và nhận ưu đãi riêng.</p>
-        <Button type="primary" onClick={() => navigate("/login?redirect=/orders")} className="bg-blue-600 hover:bg-blue-500! rounded-xl h-11 px-8 font-semibold">
-          Đăng nhập ngay
-        </Button>
-      </div>
-    );
+  if (!user || !accessToken) {
+    return <Navigate to="/login" replace />;
   }
 
   return (

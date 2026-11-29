@@ -23,6 +23,7 @@ namespace Host.Controllers.Public
         }
 
         [HttpGet("my-wallet")]
+        [HttpGet("my-vouchers")]
         public async Task<IActionResult> GetMyWallet(CancellationToken cancellationToken)
         {
             var userId = GetCurrentUserIdOptional();

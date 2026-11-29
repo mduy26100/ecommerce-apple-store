@@ -565,6 +565,14 @@ namespace Application.Features.Sales.Orders.Services
                                 await _userVoucherRepository.UpdateAsync(userVoucher, cancellationToken);
                             }
                         }
+
+                        var usages = await _voucherUsageRepository.ListAsync(cancellationToken);
+                        var usage = usages.FirstOrDefault(u => u.OrderId == order.Id && !u.IsDeleted);
+                        if (usage != null)
+                        {
+                            usage.IsDeleted = true;
+                            await _voucherUsageRepository.UpdateAsync(usage, cancellationToken);
+                        }
                     }
 
                     order.Status = OrderStatus.Cancelled;

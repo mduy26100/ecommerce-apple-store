@@ -19,6 +19,9 @@ builder.Services.AddCustomCors(builder.Configuration);
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<ApiResponseFilterAttribute>();
+}).AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
 });
 
 builder.Services.AddEndpointsApiExplorer();

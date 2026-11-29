@@ -33,7 +33,8 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   const isRestrictedForStaff =
     location.pathname.startsWith("/admin/users") ||
-    location.pathname.startsWith("/admin/staffs");
+    location.pathname.startsWith("/admin/staffs") ||
+    location.pathname.startsWith("/admin/vouchers");
 
   if (isRestrictedForStaff && user.role !== USER_ROLES.SUPER_ADMIN) {
     return <Navigate to="/admin/dashboard" replace />;
