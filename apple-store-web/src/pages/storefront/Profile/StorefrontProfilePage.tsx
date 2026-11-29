@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Card,
   Form,
@@ -14,6 +14,7 @@ import {
   Spin,
   message,
 } from "antd";
+import type { UploadFile } from "antd";
 import {
   UserOutlined,
   MailOutlined,
@@ -24,10 +25,12 @@ import {
   LogoutOutlined,
   GiftOutlined,
   CopyOutlined,
+  CameraOutlined,
 } from "@ant-design/icons";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import { useAuthStore, useLogout, AUTH_STATUS } from "@features/auth";
 import { api } from "@core/api/axios.config";
+import { ImageCropperModal } from "@shared/components/image-cropper";
 import { orderApi, type UserVoucher } from "@features/storefront/orders";
 
 export const StorefrontProfilePage = () => {
@@ -39,6 +42,11 @@ export const StorefrontProfilePage = () => {
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordForm] = Form.useForm();
+
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [vouchers, setVouchers] = useState<UserVoucher[]>([]);
   const [loadingVouchers, setLoadingVouchers] = useState(false);
@@ -70,10 +78,70 @@ export const StorefrontProfilePage = () => {
   };
 
   useEffect(() => {
+    const fetchLatestProfile = async () => {
+      try {
+        const profile = await api.get<any>("/api/auth/me");
+        if (profile && accessToken && user) {
+          setAuth(accessToken, {
+            ...user,
+            fullName: profile.fullName || user.fullName,
+            phoneNumber: profile.phoneNumber || user.phoneNumber,
+            avatarUrl: profile.avatarUrl || user.avatarUrl,
+            email: profile.email || user.email,
+          });
+        }
+      } catch {
+      }
+    };
+
     if (user) {
+      fetchLatestProfile();
       fetchVouchers();
     }
-  }, [user]);
+  }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropImageSrc(reader.result as string);
+      setCropperOpen(true);
+    };
+    reader.readAsDataURL(file);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleCropComplete = async (fileObj: UploadFile) => {
+    const file = fileObj.originFileObj as File;
+    setCropperOpen(false);
+    setCropImageSrc(null);
+
+    try {
+      setUploadingAvatar(true);
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await api.post<{ avatarUrl: string }>("/api/auth/avatar", formData);
+
+      if (accessToken && user) {
+        setAuth(accessToken, {
+          ...user,
+          avatarUrl: response.avatarUrl,
+        });
+      }
+
+      message.success("Cập nhật ảnh đại diện thành công!");
+    } catch (error: any) {
+      const errorMsg = error?.response?.data?.error?.message || error?.message || "Cập nhật ảnh đại diện thất bại!";
+      message.error(errorMsg);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleUpdateProfile = async (values: { firstName?: string; lastName?: string; phoneNumber?: string }) => {
     try {
@@ -467,15 +535,45 @@ export const StorefrontProfilePage = () => {
           >
             <div className="h-full flex flex-col justify-between py-1">
               <div>
-                <div className="relative inline-block mb-3 mx-auto">
+                <div className="relative inline-block mb-3 mx-auto group">
                   <Avatar
                     size={84}
-                    icon={<UserOutlined />}
-                    className="bg-blue-600 text-white font-bold text-3xl border-4 border-blue-50 shadow-sm"
+                    src={user?.avatarUrl || undefined}
+                    onError={() => false}
+                    icon={<UserOutlined className="text-3xl text-slate-400" />}
+                    className="bg-blue-600 text-white font-bold text-3xl border-4 border-blue-50 shadow-sm flex items-center justify-center overflow-hidden cursor-pointer"
+                    onClick={() => fileInputRef.current?.click()}
                   >
-                    {user.fullName ? user.fullName.charAt(0).toUpperCase() : (user.userName ? user.userName.charAt(0).toUpperCase() : "U")}
+                    {!user?.avatarUrl && (user.fullName ? user.fullName.charAt(0).toUpperCase() : (user.userName ? user.userName.charAt(0).toUpperCase() : "U"))}
                   </Avatar>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingAvatar}
+                    className="absolute bottom-0 right-0 w-7 h-7 bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-500 rounded-full z-10 shadow-sm flex items-center justify-center cursor-pointer transition-colors"
+                    title="Thay đổi ảnh đại diện"
+                  >
+                    <CameraOutlined className="text-xs" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingAvatar}
+                    className="absolute inset-0 rounded-full bg-black/45 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                    title="Thay đổi ảnh đại diện"
+                  >
+                    <CameraOutlined className="text-xl mb-0.5" />
+                    <span className="text-[10px] font-medium">Đổi ảnh</span>
+                  </button>
                 </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
 
                 <h3 className="text-lg font-bold text-slate-800 tracking-tight">
                   {user.fullName || user.userName || "Khách Hàng Apple"}
@@ -549,6 +647,19 @@ export const StorefrontProfilePage = () => {
           />
         </Col>
       </Row>
+
+      <ImageCropperModal
+        isOpen={cropperOpen}
+        imageSrc={cropImageSrc}
+        aspect={1}
+        cropShape="round"
+        title="Cắt ảnh đại diện (Tỉ lệ 1:1)"
+        onCancel={() => {
+          setCropperOpen(false);
+          setCropImageSrc(null);
+        }}
+        onCropComplete={handleCropComplete}
+      />
     </div>
   );
 };

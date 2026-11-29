@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DatePicker, Select, Button, message } from "antd";
 import {
   ReloadOutlined,
-  DownloadOutlined,
+  FileExcelOutlined,
   ClearOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
@@ -198,11 +198,13 @@ export const OrderReportFilters = ({
           )}
           {onExportCsv && (
             <Button
-              icon={<DownloadOutlined />}
+              type="primary"
+              icon={<FileExcelOutlined />}
               onClick={() => onExportCsv()}
-              className="h-8 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white border-none"
+              loading={loading}
+              className="h-8 rounded-lg text-xs font-semibold bg-emerald-600! hover:bg-emerald-700! text-white! border-none shadow-xs inline-flex items-center gap-1.5"
             >
-              Xuất báo cáo
+              Xuất Excel
             </Button>
           )}
         </div>

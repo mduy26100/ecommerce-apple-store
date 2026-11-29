@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { Button, Badge, Drawer, Dropdown, Input } from "antd";
+import { Button, Badge, Drawer, Dropdown, Input, Avatar } from "antd";
 import {
   ShoppingCartOutlined,
   UserOutlined,
@@ -20,6 +20,7 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { useAuthStore, useLogout, AUTH_STATUS } from "@features/auth";
+import { api } from "@core/api/axios.config";
 import { USER_ROLES } from "@core/constants/role.constants";
 import { AppleLogo } from "@shared/components/icons";
 import { useCategories, useProductSearch } from "@features/storefront/catalog";
@@ -46,6 +47,28 @@ export const StorefrontHeader = () => {
   const { data: searchResults, isLoading: isSearching } = useProductSearch(searchQuery);
   const location = useLocation();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const fetchLatestProfile = async () => {
+      try {
+        const profile = await api.get<any>("/api/auth/me");
+        if (profile && user) {
+          useAuthStore.getState().setAuth(useAuthStore.getState().accessToken || "", {
+            ...user,
+            fullName: profile.fullName || user.fullName,
+            phoneNumber: profile.phoneNumber || user.phoneNumber,
+            avatarUrl: profile.avatarUrl || user.avatarUrl,
+            email: profile.email || user.email,
+          });
+        }
+      } catch {
+      }
+    };
+
+    if (user && !user.avatarUrl) {
+      fetchLatestProfile();
+    }
+  }, [user?.id]);
 
   const availableCartCount = useMemo(() => {
     if (!cart?.items || cart.items.length === 0) return 0;
@@ -496,9 +519,13 @@ export const StorefrontHeader = () => {
                   className="flex items-center gap-2 pl-2 py-1 pr-2 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors shrink-0"
                   title="Cổng Quản trị"
                 >
-                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center border border-slate-700 shrink-0">
-                    {user.fullName ? user.fullName.charAt(0).toUpperCase() : "A"}
-                  </div>
+                  <Avatar
+                    size={32}
+                    src={user.avatarUrl || undefined}
+                    onError={() => false}
+                    icon={<UserOutlined className="text-slate-400" />}
+                    className="border border-slate-700 bg-slate-900 text-white flex items-center justify-center shrink-0 overflow-hidden"
+                  />
                   <span className="hidden xl:inline text-xs font-semibold text-slate-800 max-w-30 truncate whitespace-nowrap">
                     {user.fullName || "Quản trị viên"}
                   </span>
@@ -511,9 +538,13 @@ export const StorefrontHeader = () => {
                   arrow
                 >
                   <div className="flex items-center gap-2 pl-2 py-1 pr-2 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors shrink-0">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0">
-                      {user.fullName ? user.fullName.charAt(0).toUpperCase() : "A"}
-                    </div>
+                    <Avatar
+                      size={32}
+                      src={user.avatarUrl || undefined}
+                      onError={() => false}
+                      icon={<UserOutlined className="text-blue-500" />}
+                      className="border border-blue-200 bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 overflow-hidden shadow-xs"
+                    />
                     <span className="hidden xl:inline text-xs font-semibold text-slate-800 max-w-30 truncate whitespace-nowrap">
                       {user.fullName || "Tài khoản"}
                     </span>
@@ -681,8 +712,14 @@ export const StorefrontHeader = () => {
                   }}
                   className="w-full text-xs font-semibold h-10 rounded-xl flex items-center justify-center gap-2"
                 >
-                  <UserOutlined />
-                  {isSuperAdmin ? "Cổng quản trị" : "Thông tin tài khoản"} ({user.fullName || "Tài khoản"})
+                  <Avatar
+                    size={22}
+                    src={user.avatarUrl || undefined}
+                    onError={() => false}
+                    icon={<UserOutlined />}
+                    className="shrink-0 bg-blue-100 text-blue-600"
+                  />
+                  <span>{isSuperAdmin ? "Cổng quản trị" : "Thông tin tài khoản"} ({user.fullName || "Tài khoản"})</span>
                 </Button>
                 <Button
                   danger

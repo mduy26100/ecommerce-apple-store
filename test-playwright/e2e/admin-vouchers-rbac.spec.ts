@@ -783,7 +783,27 @@ test.describe.serial("Admin - Phân Quyền Quản Lý Voucher & Luồng Cấp P
     const refreshBtn = page.locator("button:has-text('Cập nhật ví')");
     expect(await refreshBtn.count()).toBe(0);
 
-    await page.screenshot({ path: "C:/Users/Admin/.gemini/antigravity/brain/a4380bbd-cd8d-43f8-b350-120375e20969/profile_clean_vouchers.png", fullPage: true });
+    const fileInput = page.locator("input[type='file'][accept*='image']");
+    await fileInput.setInputFiles("C:/Users/Admin/Documents/KryzoSoft/images/icon.png");
+
+    const cropperModal = page.locator(".ant-modal:has-text('Cắt ảnh đại diện')");
+    await expect(cropperModal).toBeVisible({ timeout: 10000 });
+
+    const confirmCropBtn = cropperModal.locator("button:has-text('Xác nhận')");
+    await confirmCropBtn.click();
+
+    await expect(page.locator(".ant-message:has-text('Cập nhật ảnh đại diện thành công!')")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator(".ant-avatar img").first()).toBeVisible({ timeout: 10000 });
+
+    const headerAvatarImg = page.locator("header .ant-avatar img");
+    await expect(headerAvatarImg).toBeVisible({ timeout: 10000 });
+
+    const src1 = await page.locator(".ant-avatar img").first().getAttribute("src");
+    console.log("Profile avatar src:", src1);
+    const src2 = await headerAvatarImg.getAttribute("src");
+    console.log("Header avatar src:", src2);
+
+    await page.screenshot({ path: "C:/Users/Admin/.gemini/antigravity/brain/a4380bbd-cd8d-43f8-b350-120375e20969/profile_avatar_updated.png", fullPage: true });
 
     const orderBtn = page.locator("button:has-text('Lịch sử đơn hàng')");
     await expect(orderBtn).toBeVisible();

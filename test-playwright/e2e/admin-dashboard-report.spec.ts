@@ -166,7 +166,7 @@ test.describe("Admin - Báo Cáo Thống Kê Đơn Hàng (/admin/reports)", () =
   });
 
   test("7. Kiểm tra tính năng xuất toàn bộ đơn hàng theo tiêu chí ra file báo cáo Excel chuẩn 2026", async ({ page }) => {
-    const exportBtn = page.locator("button:has-text('Xuất báo cáo')");
+    const exportBtn = page.locator("button:has-text('Xuất Excel'), button:has-text('Xuất báo cáo')").first();
     await expect(exportBtn).toBeVisible();
 
     const downloadPromise = page.waitForEvent("download", { timeout: 15000 }).catch(() => null);
