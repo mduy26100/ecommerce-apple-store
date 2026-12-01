@@ -14,7 +14,7 @@ Dự án sở hữu 5 giải pháp công nghệ cấp doanh nghiệp vượt xa 
    - Kết hợp các bảng thuộc tính cố định siêu tốc (`Colors`, `StorageOptions`) với ma trận thuộc tính động (`ProductOptions`, `ProductOptionValues`, `ProductVariantValues`) và Nhóm thông số kỹ thuật phân cấp (`ProductSpecificationGroups`, `ProductSpecifications`).
 
 2. **Kiểm Soát Tương Tranh Đa Tầng (3-Tier Concurrency Defense):**
-   - Triệt tiêu hoàn toàn thảm họa bán vượt tồn kho (Overselling) khi hàng nghìn người cùng tranh mua các sản phẩm hot trong đợt mở bán (Flash Sale):
+   - Ngăn chặn tình trạng bán vượt tồn kho (Overselling) khi nhiều người cùng đặt mua các sản phẩm cùng lúc:
      - *Lớp 1 (In-Memory Lock):* Khóa bộ nhớ `SemaphoreSlim` theo từng `VariantId`, áp dụng nguyên tắc sắp xếp ID tăng dần (`Lock Ordering`) để triệt tiêu vĩnh viễn nguy cơ Deadlock.
      - *Lớp 2 (ACID Database Transaction):* Bọc quy trình kiểm tra kho, trừ kho và sinh đơn hàng trong một Transaction duy nhất.
      - *Lớp 3 (Optimistic Concurrency Control):* Cột `RowVersion` (`timestamp`) trên SQL Server bảo vệ tính toàn vẹn dữ liệu ở cấp độ phần cứng.
@@ -141,6 +141,7 @@ docker compose up -d
 ```
 
 ### Trình Tự Khởi Động Tự Động
+
 1. **Khởi động SQL Server 2022 (`sqlserver`):** Lắng nghe kiểm tra sức khỏe `SELECT 1` cho tới khi chuyển sang trạng thái `Healthy`.
 2. **Khởi tạo Database & Dữ liệu Mẫu (`db-init`):** Tự động đọc file cấu hình `.env`, tự tạo database `AppleStoreDb` nếu chưa có. Nếu chưa có dữ liệu sản phẩm, container tự động nạp `seed-data.sql` (tạo 27 bảng, nạp 48 sản phẩm Apple chuẩn mực 2022 - 2026 và 45 đơn hàng mẫu). Nếu database đã có sẵn dữ liệu, hệ thống tự động bỏ qua để bảo toàn dữ liệu. Sau khi hoàn thành, container tự động dừng với exit code `0`.
 3. **Khởi động Backend Web API (`backend`):** Kết nối vào cơ sở dữ liệu đã sẵn sàng, thực thi migrations và chờ endpoint `/health` chuyển sang `Healthy`.
@@ -194,4 +195,4 @@ Dùng để thực hiện giao dịch thanh toán thử nghiệm khi đặt hàn
 - 📱 **[3. FEATURES_SPECIFICATION.md](./docs/3.%20FEATURES_SPECIFICATION.md):** Bản đặc tả chức năng (FSD) toàn diện 11 phân hệ nghiệp vụ người dùng và quản trị viên.
 - 📑 **[4. API_SPECIFICATION.md](./docs/4.%20API_SPECIFICATION.md):** Bản đặc tả chi tiết danh mục RESTful API endpoints, request/response schemas, mã lỗi RFC 7807 và hợp đồng Webhook IPN.
 - 📈 **[5. PROJECT_PROGRESS.md](./docs/5.%20PROJECT_PROGRESS.md):** Báo cáo tiến độ nghiệm thu hoàn thiện 100% tất cả các phân hệ và tính năng của dự án.
-- 🎓 **[6. PRESENTATION_AND_DEFENSE_GUIDE.md](./docs/6.%20PRESENTATION_AND_DEFENSE_GUIDE.md):** Hướng dẫn phân chia thuyết trình nhóm 4 người, luồng chi tiết Order 7 bước và kịch bản 15 câu hỏi vấn đáp bảo vệ bài tập lớn chuẩn Senior.
+- 🎓 **[6. PRESENTATION_AND_DEFENSE_GUIDE.md](./docs/6.%20PRESENTATION_AND_DEFENSE_GUIDE.md):** Hướng dẫn phân chia thuyết trình nhóm 4 người, luồng chi tiết Order 7 bước và bộ 15 câu hỏi vấn đáp thường gặp khi bảo vệ đồ án trước hội đồng.
